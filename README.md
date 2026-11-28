@@ -1,20 +1,31 @@
 # Spinnvill
 [![Bygg og deploy Spinnvill](https://github.com/navikt/helse-spinnvill/actions/workflows/main.yml/badge.svg)](https://github.com/navikt/helse-spinnvill/actions/workflows/main.yml)
 
-## Beskrivelse
-Backend som vurderer automatisk behandling av sykepengesøknader
+Vurderer avviket mellom inntekten sykepengene beregnes ut fra, og inntekten som er rapportert til a-ordningen (folketrygdloven § 8-30 andre ledd).
 
-## Henvendelser
-Spørsmål knyttet til koden eller prosjektet kan stilles som issues her på GitHub.
+## Hva appen gjør
 
-## Format på Commit-meldinger 
-I dette repoet skal det commites på dette formatet:
-- `[gitmoji] [teksten din]`
+- Når Spesialist ber om en avviksvurdering, sammenligner Spinnvill beregningsgrunnlaget med sammenligningsgrunnlaget og regner ut avviket.
+- Sammenligningsgrunnlaget er inntektene som er rapportert til a-ordningen. Spinnvill henter dem første gang en person og et skjæringstidspunkt skal vurderes, og lagrer vurderingen.
+- Hvis det finnes en vurdering fra før og beregningsgrunnlaget ikke har endret seg, gjenbruker Spinnvill den. Ellers lager den en ny vurdering.
+- Spinnvill lager subsumsjoner for § 8-30 første og andre ledd.
 
-  gitmoji finner du her: (https://gitmoji.dev/)
-- Eksempel: ✅ Test automatisering uten varsel
+## Integrasjoner
 
-NB: Husk å bytte til å bruke unicode characters i stedet for `:<emote>:` notasjon
+- **Mottar** behovet `Avviksvurdering` fra Spesialist på rapiden.
+- **Henter** inntekter fra a-ordningen ved å sende behovet `InntekterForSammenligningsgrunnlag` på rapiden. Sparkel-inntekt svarer på det.
+- **Svarer** Spesialist med avviksvurderingen på rapiden.
+- **Sender** subsumsjonene på rapiden.
+
+## Moduler
+
+| Modul | Hva den gjør |
+|---|---|
+| `spinnvill-app` | Selve appen. Lytter på rapiden og publiserer svarene. |
+| `spinnvill-avviksvurdering` | Domenelogikken for avviksvurderingen. |
+| `spinnvill-db` | Databasen der vurderingene og behovene lagres. |
+| `spinnvill-felles` | Felles domenetyper. |
+| `spinnvill-opprydding-dev` | Egen app som sletter personer fra databasen i dev. |
 
 ## Avviksvurdering
 ### Beslutningstre for avviksvurdering
@@ -116,5 +127,17 @@ erDiagram
     }
 ```
 
+## Henvendelser
+Spørsmål knyttet til koden eller prosjektet kan stilles som issues her på GitHub.
+
 ### For NAV-ansatte
-Interne henvendelser kan sendes via Slack i kanalen [#team-sas-værsågod](https://nav-it.slack.com/archives/C019637N90X).
+Interne henvendelser kan sendes via Slack i kanalen [#sykepenger-værsågod](https://nav-it.slack.com/archives/C019637N90X).
+
+## Format på Commit-meldinger 
+I dette repoet skal det commites på dette formatet:
+- `[gitmoji] [teksten din]`
+
+  gitmoji finner du her: (https://gitmoji.dev/)
+- Eksempel: ✅ Test automatisering uten varsel
+
+NB: Husk å bytte til å bruke unicode characters i stedet for `:<emote>:` notasjon
