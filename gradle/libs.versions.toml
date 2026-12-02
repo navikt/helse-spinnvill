@@ -1,8 +1,8 @@
 [versions]
 exposed = "1.6.1"
 flyway = "13.13.0"
-sykepengerGradlePlugins = "20261129.0010"
-tbdLibs = "20261201.1510"
+sykepengerGradlePlugins = "20261202.0800"
+tbdLibs = "20261202.0840"
 testcontainers = "2.0.5"
 
 [libraries]
